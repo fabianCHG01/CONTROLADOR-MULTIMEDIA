@@ -9,9 +9,11 @@ idf_component_register(
         "bluetooth/esp_hidd_prf_api.c"
         "bluetooth/hid_dev.c"
         "bluetooth/hid_device_le_prf.c"
+        "sistema/led_estado.c"
     INCLUDE_DIRS
         "."
         "entradas"
         "logica"
         "bluetooth"
+        "sistema"
 )

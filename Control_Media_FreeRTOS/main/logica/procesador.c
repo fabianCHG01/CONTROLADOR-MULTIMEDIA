@@ -1,6 +1,7 @@
 #include "procesador.h"
 #include "tipos_sistema.h"
 #include "modos_nvs.h"
+#include "led_estado.h"
 #include "driver/gpio.h"
 #include "freertos/task.h"
 #include "esp_timer.h"
@@ -71,6 +72,7 @@ static void despachar_evento(tipo_evento_crudo_t tipo) {
         case EV_CRUDO_BTN_3:
             if (verificar_pulsacion_larga_btn3()) {
                 modos_nvs_siguiente();
+                led_estado_parpadear_cambio_modo();
             } else {
                 enviar_hid(CMD_HID_CONSUMIDOR, HID_CONSUMER_MUTE, 0);
             }

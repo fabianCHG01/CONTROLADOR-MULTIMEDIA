@@ -1,7 +1,7 @@
 #include "bt_hid.h"
 #include "tipos_sistema.h"
+#include "led_estado.h"
 #include <string.h>
-#include "driver/gpio.h"
 #include "freertos/task.h"
 #include "esp_log.h"
 #include "esp_bt.h"
@@ -66,7 +66,7 @@ static void hidd_event_callback(esp_hidd_cb_event_t event, esp_hidd_cb_param_t *
         case ESP_HIDD_EVENT_BLE_DISCONNECT:
             ESP_LOGW(TAG, "Desconectado");
             s_sec_conn = false;
-            gpio_set_level(PIN_LED_ESTADO, 1);
+            led_estado_set_conectado(false);
             esp_ble_gap_start_advertising(&hidd_adv_params);
             break;
         default:
@@ -85,11 +85,11 @@ static void gap_event_handler(esp_gap_ble_cb_event_t event, esp_gap_ble_cb_param
         case ESP_GAP_BLE_AUTH_CMPL_EVT:
             s_sec_conn = param->ble_security.auth_cmpl.success;
             if (s_sec_conn) {
-                ESP_LOGI(TAG, "Conectado y cifrado listo");
-                gpio_set_level(PIN_LED_ESTADO, 0);
+                ESP_LOGI(TAG, "Ubuntu conectado y cifrado listo!");
+                led_estado_set_conectado(true);
             } else {
-                ESP_LOGW(TAG, "Fallo de autenticacion: 0x%x", param->ble_security.auth_cmpl.fail_reason);
-                gpio_set_level(PIN_LED_ESTADO, 1);
+                ESP_LOGW(TAG, "Fallo de autenticacion (motivo: 0x%x).", param->ble_security.auth_cmpl.fail_reason);
+                led_estado_set_conectado(false);
             }
             break;
         default:
@@ -129,16 +129,6 @@ static void tarea_multimedia(void *pvParameter) {
 
 void bt_hid_init(QueueHandle_t cola_hid) {
     s_cola_hid = cola_hid;
-
-    gpio_config_t led_cfg = {
-        .pin_bit_mask = (1ULL << PIN_LED_ESTADO),
-        .mode = GPIO_MODE_OUTPUT,
-        .pull_up_en = GPIO_PULLUP_DISABLE,
-        .pull_down_en = GPIO_PULLDOWN_DISABLE,
-        .intr_type = GPIO_INTR_DISABLE
-    };
-    ESP_ERROR_CHECK(gpio_config(&led_cfg));
-    gpio_set_level(PIN_LED_ESTADO, 1);
 
     ESP_ERROR_CHECK(esp_bt_controller_mem_release(ESP_BT_MODE_CLASSIC_BT));
     esp_bt_controller_config_t bt_cfg = BT_CONTROLLER_INIT_CONFIG_DEFAULT();
