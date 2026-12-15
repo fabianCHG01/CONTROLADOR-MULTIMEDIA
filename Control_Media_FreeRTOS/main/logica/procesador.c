@@ -8,7 +8,7 @@
 static const char *TAG = "PROCESADOR";
 static QueueHandle_t s_cola_cruda = NULL;
 static QueueHandle_t s_cola_hid = NULL;
-static int64_t s_ultimo_evento_ms[9] = {0};
+static int64_t s_ultimo_evento_ms[10] = {0};
 
 static void enviar_hid(tipo_comando_hid_t tipo, uint16_t codigo, uint8_t modificador) {
     comando_hid_t cmd = {
@@ -59,6 +59,14 @@ static void despachar_evento(tipo_evento_crudo_t tipo) {
             enviar_hid(CMD_HID_CONSUMIDOR, HID_CONSUMER_SCAN_PREV_TRK, 0);
             break;
 
+        case EV_CRUDO_BTN_5:
+            if (modo == MODO_PRESENTACION) {
+                enviar_hid(CMD_HID_TECLADO, HID_KEY_SPACEBAR, 0);
+            } else {
+                enviar_hid(CMD_HID_CONSUMIDOR, HID_CONSUMER_SCAN_NEXT_TRK, 0);
+            }
+            break;
+
         default:
             break;
     }
@@ -73,7 +81,7 @@ static void tarea_procesador(void *pvParameter) {
             int64_t ahora_ms = ev.timestamp_us / 1000;
             bool es_encoder = (ev.tipo == EV_CRUDO_ENC_HORARIO || ev.tipo == EV_CRUDO_ENC_ANTIHORARIO);
 
-            if (!es_encoder && ev.tipo < 9) {
+            if (!es_encoder && ev.tipo < 10) {
                 if ((ahora_ms - s_ultimo_evento_ms[ev.tipo]) < DEBOUNCE_BTN_MS) {
                     continue;
                 }
@@ -89,5 +97,5 @@ void procesador_init(QueueHandle_t cola_cruda, QueueHandle_t cola_hid) {
     s_cola_cruda = cola_cruda;
     s_cola_hid = cola_hid;
     xTaskCreate(tarea_procesador, "tarea_procesador", 3072, NULL, 8, NULL);
-    ESP_LOGI(TAG, "Tarea procesadora iniciada");
+    ESP_LOGI(TAG, "Tarea procesadora iniciada (antirebote=%d ms)", DEBOUNCE_BTN_MS);
 }

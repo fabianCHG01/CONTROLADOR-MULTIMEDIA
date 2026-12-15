@@ -19,6 +19,7 @@ static void IRAM_ATTR isr_boton(void *arg) {
         case PIN_BTN_2: ev.tipo = EV_CRUDO_BTN_2; break;
         case PIN_BTN_3: ev.tipo = EV_CRUDO_BTN_3; break;
         case PIN_BTN_4: ev.tipo = EV_CRUDO_BTN_4; break;
+        case PIN_BTN_5: ev.tipo = EV_CRUDO_BTN_5; break;
         default: return;
     }
 
@@ -34,7 +35,8 @@ void botones_init(QueueHandle_t cola_cruda) {
 
     gpio_config_t cfg = {
         .pin_bit_mask = (1ULL << PIN_BTN_1) | (1ULL << PIN_BTN_2) |
-                        (1ULL << PIN_BTN_3) | (1ULL << PIN_BTN_4),
+                        (1ULL << PIN_BTN_3) | (1ULL << PIN_BTN_4) |
+                        (1ULL << PIN_BTN_5),
         .mode = GPIO_MODE_INPUT,
         .pull_up_en = GPIO_PULLUP_ENABLE,
         .pull_down_en = GPIO_PULLDOWN_DISABLE,
@@ -46,6 +48,8 @@ void botones_init(QueueHandle_t cola_cruda) {
     ESP_ERROR_CHECK(gpio_isr_handler_add(PIN_BTN_2, isr_boton, (void *)(uintptr_t)PIN_BTN_2));
     ESP_ERROR_CHECK(gpio_isr_handler_add(PIN_BTN_3, isr_boton, (void *)(uintptr_t)PIN_BTN_3));
     ESP_ERROR_CHECK(gpio_isr_handler_add(PIN_BTN_4, isr_boton, (void *)(uintptr_t)PIN_BTN_4));
+    ESP_ERROR_CHECK(gpio_isr_handler_add(PIN_BTN_5, isr_boton, (void *)(uintptr_t)PIN_BTN_5));
 
-    ESP_LOGI(TAG, "4 botones inicializados");
+    ESP_LOGI(TAG, "5 botones inicializados (GPIOs %d, %d, %d, %d, %d)",
+             PIN_BTN_1, PIN_BTN_2, PIN_BTN_3, PIN_BTN_4, PIN_BTN_5);
 }

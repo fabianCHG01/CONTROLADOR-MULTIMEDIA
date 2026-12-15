@@ -76,5 +76,5 @@ void encoder_init(QueueHandle_t cola_cruda) {
     ESP_ERROR_CHECK(gpio_isr_handler_add(PIN_ENC_CLK, isr_encoder_clk, NULL));
     ESP_ERROR_CHECK(gpio_isr_handler_add(PIN_ENC_SW, isr_encoder_sw, NULL));
 
-    ESP_LOGI(TAG, "Encoder KY-040 inicializado");
+    ESP_LOGI(TAG, "Encoder KY-040 listo (CLK=%d, DT=%d, SW=%d)", PIN_ENC_CLK, PIN_ENC_DT, PIN_ENC_SW);
 }

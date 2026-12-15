@@ -12,10 +12,11 @@
 #define PIN_BTN_1       3
 #define PIN_BTN_2       4
 #define PIN_BTN_3       5
+#define PIN_BTN_5       7
 #define PIN_LED_ESTADO  8
 #define PIN_BTN_4       10
 
-#define DEBOUNCE_BTN_MS         60
+#define DEBOUNCE_BTN_MS         65
 #define DEBOUNCE_ENC_US         4000
 
 #define TAM_COLA_CRUDA          24
@@ -36,7 +37,8 @@ typedef enum {
     EV_CRUDO_BTN_1,
     EV_CRUDO_BTN_2,
     EV_CRUDO_BTN_3,
-    EV_CRUDO_BTN_4
+    EV_CRUDO_BTN_4,
+    EV_CRUDO_BTN_5
 } tipo_evento_crudo_t;
 
 typedef struct {
