@@ -64,9 +64,12 @@ static void hidd_event_callback(esp_hidd_cb_event_t event, esp_hidd_cb_param_t *
             break;
         }
         case ESP_HIDD_EVENT_BLE_DISCONNECT:
-            ESP_LOGW(TAG, "Desconectado");
+            ESP_LOGW(TAG, "Desconectado. Volviendo a modo emparejamiento...");
             s_sec_conn = false;
             led_estado_set_conectado(false);
+            if (s_cola_hid) {
+                xQueueReset(s_cola_hid);
+            }
             esp_ble_gap_start_advertising(&hidd_adv_params);
             break;
         default:
@@ -85,6 +88,9 @@ static void gap_event_handler(esp_gap_ble_cb_event_t event, esp_gap_ble_cb_param
         case ESP_GAP_BLE_AUTH_CMPL_EVT:
             s_sec_conn = param->ble_security.auth_cmpl.success;
             if (s_sec_conn) {
+                if (s_cola_hid) {
+                    xQueueReset(s_cola_hid);
+                }
                 ESP_LOGI(TAG, "Ubuntu conectado y cifrado listo!");
                 led_estado_set_conectado(true);
             } else {

@@ -20,8 +20,8 @@
 #define DEBOUNCE_ENC_US         4000
 #define PULSACION_LARGA_MS      800
 
-#define TAM_COLA_CRUDA          24
-#define TAM_COLA_HID            24
+#define TAM_COLA_CRUDA          32
+#define TAM_COLA_HID            32
 
 typedef enum {
     MODO_YOUTUBE = 0,
