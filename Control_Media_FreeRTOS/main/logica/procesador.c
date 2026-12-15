@@ -1,7 +1,9 @@
 #include "procesador.h"
 #include "tipos_sistema.h"
 #include "modos_nvs.h"
+#include "driver/gpio.h"
 #include "freertos/task.h"
+#include "esp_timer.h"
 #include "esp_log.h"
 #include "hid_dev.h"
 
@@ -9,6 +11,17 @@ static const char *TAG = "PROCESADOR";
 static QueueHandle_t s_cola_cruda = NULL;
 static QueueHandle_t s_cola_hid = NULL;
 static int64_t s_ultimo_evento_ms[10] = {0};
+
+static bool verificar_pulsacion_larga_btn3(void) {
+    int64_t inicio = esp_timer_get_time() / 1000;
+    while (gpio_get_level(PIN_BTN_3) == 0) {
+        vTaskDelay(pdMS_TO_TICKS(20));
+        if (((esp_timer_get_time() / 1000) - inicio) >= PULSACION_LARGA_MS) {
+            return true;
+        }
+    }
+    return false;
+}
 
 static void enviar_hid(tipo_comando_hid_t tipo, uint16_t codigo, uint8_t modificador) {
     comando_hid_t cmd = {
@@ -32,7 +45,11 @@ static void despachar_evento(tipo_evento_crudo_t tipo) {
             break;
 
         case EV_CRUDO_ENC_SW:
-            enviar_hid(CMD_HID_CONSUMIDOR, HID_CONSUMER_PLAY, 0);
+            if (modo == MODO_PRESENTACION) {
+                enviar_hid(CMD_HID_TECLADO, HID_KEY_F5, 0);
+            } else {
+                enviar_hid(CMD_HID_CONSUMIDOR, HID_CONSUMER_PLAY, 0);
+            }
             break;
 
         case EV_CRUDO_BTN_1:
@@ -52,11 +69,19 @@ static void despachar_evento(tipo_evento_crudo_t tipo) {
             break;
 
         case EV_CRUDO_BTN_3:
-            enviar_hid(CMD_HID_CONSUMIDOR, HID_CONSUMER_MUTE, 0);
+            if (verificar_pulsacion_larga_btn3()) {
+                modos_nvs_siguiente();
+            } else {
+                enviar_hid(CMD_HID_CONSUMIDOR, HID_CONSUMER_MUTE, 0);
+            }
             break;
 
         case EV_CRUDO_BTN_4:
-            enviar_hid(CMD_HID_CONSUMIDOR, HID_CONSUMER_SCAN_PREV_TRK, 0);
+            if (modo == MODO_PRESENTACION) {
+                enviar_hid(CMD_HID_TECLADO, HID_KEY_ESCAPE, 0);
+            } else {
+                enviar_hid(CMD_HID_CONSUMIDOR, HID_CONSUMER_SCAN_PREV_TRK, 0);
+            }
             break;
 
         case EV_CRUDO_BTN_5:

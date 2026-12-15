@@ -18,6 +18,7 @@
 
 #define DEBOUNCE_BTN_MS         65
 #define DEBOUNCE_ENC_US         4000
+#define PULSACION_LARGA_MS      800
 
 #define TAM_COLA_CRUDA          24
 #define TAM_COLA_HID            24
