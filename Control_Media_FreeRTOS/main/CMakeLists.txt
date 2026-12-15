@@ -1,0 +1,17 @@
+idf_component_register(
+    SRCS
+        "main.c"
+        "entradas/encoder.c"
+        "entradas/botones.c"
+        "logica/modos_nvs.c"
+        "logica/procesador.c"
+        "bluetooth/bt_hid.c"
+        "bluetooth/esp_hidd_prf_api.c"
+        "bluetooth/hid_dev.c"
+        "bluetooth/hid_device_le_prf.c"
+    INCLUDE_DIRS
+        "."
+        "entradas"
+        "logica"
+        "bluetooth"
+)

@@ -1,0 +1,8 @@
+build/
+sdkconfig.old
+sdkconfig~
+*.bin
+*.elf
+*.map
+.vscode/
+.settings/
